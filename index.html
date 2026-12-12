@@ -41,6 +41,39 @@
         align-items: center;
       }
 
+      .info {
+        width: 260px;
+        overflow-y: auto;
+      }
+
+      .fields {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin: 0 0 20px;
+        font-family: 'IBM Plex Sans', Helvetica, Arial, sans-serif;
+        font-size: 12px;
+      }
+
+      .fields label {
+        margin-top: 8px;
+        color: #555555;
+      }
+
+      .fields input {
+        font: inherit;
+        font-size: 14px;
+        padding: 6px 8px;
+        border: 1px solid #999999;
+        background: #ffffff;
+      }
+
+      .fields input:focus {
+        border-color: #212020;
+        outline: 2px solid #ff451f;
+        outline-offset: 0;
+      }
+
       .btn {
         border: 1px solid #000;
         text-transform: uppercase;
@@ -82,7 +115,7 @@
             <table width="100%">
               <tr>
                 <td
-                  contenteditable="true"
+                  data-field="name"
                   style="
                     font-family: 'IBM Plex Sans', Helvetica, Arial, sans-serif;
                     font-size: 18pt;
@@ -106,7 +139,7 @@
                     color: #212020;
                   "
                 >
-                  <span contenteditable="true">FONDATOR · STRATEGIE &amp; MEDIA</span>
+                  <span data-field="role-ro">FONDATOR · STRATEGIE &amp; MEDIA</span>
                 </td>
               </tr>
 
@@ -123,7 +156,7 @@
                 >
                   <a
                     href="tel:+40768029077"
-                    contenteditable="true"
+                    data-field="phone"
                     style="text-decoration: none; color: #212020"
                     >+40 768 029 077</a
                   >
@@ -234,7 +267,7 @@
             <table width="100%">
               <tr>
                 <td
-                  contenteditable="true"
+                  data-field="name"
                   style="
                     font-family: 'IBM Plex Sans', Helvetica, Arial, sans-serif;
                     font-size: 18pt;
@@ -258,7 +291,7 @@
                     color: #212020;
                   "
                 >
-                  <span contenteditable="true">FOUNDER · STRATEGY &amp; MEDIA</span>
+                  <span data-field="role-en">FOUNDER · STRATEGY &amp; MEDIA</span>
                 </td>
               </tr>
 
@@ -275,7 +308,7 @@
                 >
                   <a
                     href="tel:+40768029077"
-                    contenteditable="true"
+                    data-field="phone"
                     style="text-decoration: none; color: #212020"
                     >+40 768 029 077</a
                   >
@@ -377,9 +410,19 @@
               font-size: 12px;
             "
           >
-            Click and edit each line of text, then copy the signature in the
-            language of your email
+            Fill in your details. Both signatures update as you type. Then copy
+            the one in the language of your email.
           </p>
+          <form class="fields" onsubmit="return false">
+            <label for="f-name">Name</label>
+            <input id="f-name" data-input="name" value="Bogdan Șuică" autocomplete="name" />
+            <label for="f-role-ro">Role, in Romanian</label>
+            <input id="f-role-ro" data-input="role-ro" value="Fondator · Strategie &amp; Media" />
+            <label for="f-role-en">Role, in English</label>
+            <input id="f-role-en" data-input="role-en" value="Founder · Strategy &amp; Media" />
+            <label for="f-phone">Phone</label>
+            <input id="f-phone" data-input="phone" value="+40 768 029 077" type="tel" autocomplete="tel" />
+          </form>
           <button
             class="btn"
             data-clipboard-action="copy"
@@ -401,6 +444,32 @@
 
     <script type="text/javascript">
       var clipboard = new ClipboardJS(".btn");
+
+      // The form fills both signatures. Roles are set in capitals, as the
+      // signature's title line is; the phone link dials the number as typed,
+      // with a leading 0 read as Romanian (+40).
+      function telHref(raw) {
+        var n = raw.replace(/[^0-9+]/g, "");
+        if (n.indexOf("00") === 0) n = "+" + n.slice(2);
+        else if (n.charAt(0) === "0") n = "+40" + n.slice(1);
+        else if (n.charAt(0) !== "+" && n) n = "+" + n;
+        return "tel:" + n;
+      }
+      function fill() {
+        document.querySelectorAll("[data-input]").forEach(function (input) {
+          var key = input.getAttribute("data-input");
+          var value = input.value.trim();
+          document.querySelectorAll('[data-field="' + key + '"]').forEach(function (el) {
+            if (key === "role-ro" || key === "role-en") el.textContent = value.toLocaleUpperCase("ro-RO");
+            else el.textContent = value;
+            if (key === "phone") el.setAttribute("href", telHref(value));
+          });
+        });
+      }
+      document.querySelectorAll("[data-input]").forEach(function (input) {
+        input.addEventListener("input", fill);
+      });
+      fill();
 
       clipboard.on("success", function (e) {
         console.log(e);
